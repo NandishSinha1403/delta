@@ -268,9 +268,11 @@ export default function Presentation() {
     return () => window.removeEventListener('keydown', onKey, true);
   }, []);
 
-  // Leaving full screen with the browser's own Esc also ends the presentation.
+  // Leaving full screen with the browser's own Esc also ends the presentation. Only a full screen
+  // this presentation saw begin counts: the exit of the previous one can still be pending when
+  // ⌘⌥P starts a new one, and its late event must not end the new presentation.
   useEffect(() => {
-    let was = Boolean(document.fullscreenElement);
+    let was = false;
     const onChange = () => {
       const now = Boolean(document.fullscreenElement);
       if (was && !now) usePresentStore.getState().stop();

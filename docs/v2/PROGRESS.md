@@ -235,7 +235,10 @@ the live Pad in Chrome (opens, steps, Esc closes).
 **Left before v2.0:** (1) ~~notation "states"~~ done. (2) ~~Deploy~~ done 2026-11-30. (3) Release:
 waits for the owner's `HOMEBREW_TAP_TOKEN`, `CARGO_REGISTRY_TOKEN` and the
 `NandishSinha1403/homebrew-tap` repo; then tag v2.0.0-rc.1, install with brew and the shell
-script, show the owner, then deploy /download. (4) The owner's ⌘⌥P result in Chrome on a Mac.
+script, show the owner, then deploy /download. (4) ~~⌘⌥P on a Mac~~ checked 2026-11-30; the CI
+flake was a late `fullscreenchange` from the previous presentation's exit ending the new one, fixed
+in `Presentation.tsx`. (5) Search Console / Bing TXT records at name.com: Google's property
+`nandish.dev` is added, waiting on the TXT record (the owner signs in to name.com).
 
 1. Read `CLAUDE.md`, then this file.
 2. **Domain — done 2026-11-09.** The CNAME `delta` → `delta-17m.pages.dev` is live; the Pages
