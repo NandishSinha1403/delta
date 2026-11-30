@@ -22,13 +22,31 @@ position, storages, output). A step applies one transition. A nondeterministic m
 1. Start from the initial configuration; keep a frontier and a map `seen: Config → index`.
 2. For each configuration in the frontier: accept if accepting; otherwise apply every outgoing
    edge's operation list; new configurations go to the next frontier.
-3. Count steps against `fuel`; out of fuel → verdict `unknown`.
+3. Charge each explored configuration against `fuel`: **1 + the number of cells on its tapes**
+   (rule `sim/cost`, SEMANTICS §3). Out of fuel → verdict `unknown`.
 4. Frontier empty without accepting → `reject`, or `loops` for halting-acceptance machines whose
    configuration graph has a cycle.
 
 <!-- excerpt: crates/delta-lang/src/sim.rs#sim-expand -->
 
 <!-- excerpt: crates/delta-lang/src/sim.rs#sim-verdict -->
+
+### Why a configuration costs more than one step (`sim/cost`)
+
+Until 12 NOV 2026 every configuration cost 1. A TM whose head runs right over blanks forever
+makes a configuration one cell longer each move, and copying, hashing and remembering it takes
+time proportional to its tape. So the real work was steps × tape length: with the default
+10,000,000-step budget such a machine ran for **minutes**, and in the Pad the worker's 10 s
+watchdog killed it first. Charging 1 + tape cells makes the budget track the actual work:
+
+| Machine (default budget 10,000,000) | Before | After |
+|---|---|---|
+| Head running right forever | minutes (killed at 10 s in the Pad) | `unknown` after ~4,500 moves, 0.71 s CPU |
+| Working on a ~100-cell tape | ~10,000,000 steps | ~100,000 steps |
+| No tapes (FA, PDA, transducers) | 1 per configuration | unchanged |
+
+The deeper fix — a tape with a rolling hash, so a step doesn't copy the whole tape — is on the
+parked branch `perf-tape-wip`.
 
 ## Why it's correct
 
@@ -44,7 +62,8 @@ rejects; if that graph has a cycle, some branch runs forever — `loops`.
 Exponential in the worst case for nondeterministic machines (the frontier can double each step),
 and memory grows with the number of distinct configurations. For a deterministic TM the frontier
 is one configuration, but `seen` stores every configuration with its tape — quadratic memory on
-long runs (a known issue). Budgets bound both.
+long runs (a known issue). Budgets bound both, and since `sim/cost` the step budget grows with
+tape length too, so a runaway tape can't turn a fixed budget into quadratic time.
 
 ## Questions they'll ask
 
@@ -61,7 +80,12 @@ long runs (a known issue). Budgets bound both.
    configuration objects; tests check it matches the generic path.
 5. **"How would you fix the quadratic memory?"** — Store configuration hashes instead of full
    tapes for loop detection (with a collision check on hit), or detect cycles with Floyd/Brent on
-   deterministic machines (constant memory).
+   deterministic machines (constant memory). A rolling-hash tape is started on `perf-tape-wip`.
+   Meanwhile `sim/cost` charges 1 + tape cells per configuration, so the budget measures real
+   work: a runaway TM stops in under a second instead of minutes.
+7. **"Isn't charging by tape length unfair to big tapes?"** — It makes the budget mean "work",
+   not "moves". A 100-cell tape still gets ~100,000 moves by default, and `budget { steps: … }`
+   raises it. The alternative — a budget that lies about cost — let one program freeze the Pad.
 6. **"Is `loops` ever wrong?"** — For halting-acceptance machines, a cycle in the explored
    configuration graph means some branch never halts; with nondeterminism other branches might
    still reject, which is why the verdict is used only when nothing accepted.
@@ -73,3 +97,4 @@ long runs (a known issue). Budgets bound both.
 <details class="selftest"><summary>3. Which Sipser theorem uses BFS over the computation tree?</summary>Theorem 3.16 (NTM ≡ TM).</details>
 <details class="selftest"><summary>4. Why doesn't loop detection contradict undecidability of halting?</summary>It only catches repeated configurations; non-repeating infinite runs end as unknown.</details>
 <details class="selftest"><summary>5. What's the known memory issue?</summary>seen stores each configuration with its tape: quadratic growth on long deterministic runs.</details>
+<details class="selftest"><summary>6. What does a configuration cost against the step budget, and why?</summary>1 + the cells on its tapes (<code>sim/cost</code>): copying and remembering it takes that long. A runaway TM reaches unknown after ~4,500 moves (0.71 s) instead of running for minutes.</details>

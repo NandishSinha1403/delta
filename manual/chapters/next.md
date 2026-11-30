@@ -19,12 +19,15 @@ Readers: **owner**, **visitor**.
 | 5c | This manual, behind a password gate | 11 NOV 2026 |
 | 6 | Grammars (`cnf`, `parse` with CYK and Earley, `derive`, `to_pda`, `to_cfg`), Moore λ syntax and Mealy ↔ Moore, storage views in the Pad, four new tool pages | 11 NOV 2026 |
 | 6b | `main` = `v2` (PR #6), deploys from GitHub Actions once the Cloudflare secrets exist; IBM Plex Mono as the one code font (Q-32); `pump`, `myhill_nerode`, `gnf`, bounded `is_ambiguous`, `to_single_tape`; the pumping-lemma tool page | 11 NOV 2026 |
+| 7 | Polish: notation profiles hmu/linz (ε, union, blank), JFLAP import/export ("Open file…"), presentation mode, themes, one renderer for screen and export, TikZ compiled by tectonic in CI, axe-core WCAG 2.2 AA audit in both themes, the `sim/cost` step budget | 12 NOV 2026 |
 
 ## Next
 
-- **Phase 7, polish:** notation profiles (other textbooks), JFLAP import/export, accessibility
-  audit, performance; one renderer for screen and export (`delta-render` everywhere, if its
-  layout holds up); TikZ checked with tectonic in CI.
+- **Before v2.0:** TM tuples in the hmu/linz notations ((Q, Σ, Γ, δ, q0, B, F), accept on
+  entering F, blank B or □); deploy the Phase 7 work; release `deltac` 2.0.0-rc.1 through
+  Homebrew and crates.io (waits for the owner's tokens and the tap repo).
+- **Performance, later:** a rolling-hash tape so a TM step doesn't copy the tape (branch
+  `perf-tape-wip`).
 - **Phase 8, mobile:** Capacitor apps for Android and iOS.
 
 ## Later
@@ -34,21 +37,21 @@ and saved projects with short links, `choose` (nondeterministic programs), reduc
 
 ## Questions they'll ask
 
-1. **"What's the next big technical challenge?"** — Grammars: CNF conversion with readable
-   traces, CYK tables in the Pad, and PDA↔CFG constructions that produce grammars a student can
-   read.
+1. **"What's the next big technical challenge?"** — Mobile: the Pad as Capacitor apps with
+   offline files and the share sheet. In the engine, long Turing-machine runs (a tape that
+   doesn't get copied every step).
 2. **"Why mobile apps for this?"** — Students study on phones; offline file handling and the
    share sheet make it a study tool, and Capacitor reuses the web code.
 3. **"What would an MCP server do?"** — Let an assistant write a Delta program, run it, read the
    JSON (including counterexamples) and fix it — a tight loop for teaching and grading.
 4. **"What won't you build?"** — A proof assistant, or anything that hides undecidability.
-5. **"When is v2 'done'?"** — When Phase 6 lands and the beta has real users; then `v2` merges
-   into `main` (owner's call).
+5. **"When is v2 'done'?"** — Phases 1–7 are built and `main` = `v2` (PR #6). v2.0 ships with
+   the TM notation, a deploy and the first `deltac` release.
 
 ## Self-test
 
 <details class="selftest"><summary>1. What did Phase 6 add?</summary>cnf, parse (CYK and Earley), derive, to_pda, to_cfg, Moore λ and Mealy ↔ Moore, storage views in the Pad, four tool pages.</details>
-<details class="selftest"><summary>2. Which phase unifies the renderer?</summary>Phase 7 (polish).</details>
+<details class="selftest"><summary>2. What did Phase 7 add?</summary>Notation profiles hmu/linz, JFLAP import/export, presentation mode, themes, one renderer, TikZ checked in CI, the WCAG 2.2 AA audit, the sim/cost budget.</details>
 <details class="selftest"><summary>3. How will mobile apps be built?</summary>Capacitor around the web Pad.</details>
 <details class="selftest"><summary>4. What's the MCP server for?</summary>AI assistants writing, running and fixing Delta programs.</details>
 <details class="selftest"><summary>5. When were Phases 0–4 committed?</summary>08 NOV 2026.</details>

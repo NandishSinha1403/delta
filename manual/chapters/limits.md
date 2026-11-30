@@ -10,7 +10,8 @@ Readers: **owner**, **operator**.
 - Cloudflare Pages (Free): static hosting, no build minutes used (direct upload).
 - Pages Functions (Free): the manual's password gate, one small request per page view.
 - Domain `nandish.dev`: already owned; the subdomain costs nothing extra.
-- GitHub: free repository; Actions is currently off.
+- GitHub: free repository; Actions runs CI (rust, tikz, web jobs) within the free minutes.
+  `deploy.yml` skips until the Cloudflare secrets are added.
 
 How it stays at ₹0: no server, no database, no paid plan enabled. Zero Trust / Access was
 considered for the manual and dropped (10 NOV 2026) in favour of a password gate.
@@ -29,21 +30,26 @@ The site has 143 pages; the largest file is the export WASM (2.2 MB raw).
 
 | Budget | Default | When hit |
 |---|---|---|
-| steps | 10,000,000 | B6xx outcome; a machine run gets verdict `unknown` |
+| steps | 10,000,000 | B6xx outcome; a machine run gets verdict `unknown`. Each configuration costs 1 + its tape cells (`sim/cost`): a runaway TM stops after ~4,500 moves |
 | states created | 100,000 | B6xx (constructions, decisions) |
 | recursion depth | 400 | B6xx |
 | outputs | 10,000 | B6xx |
 | Pad language preview | 1,000 steps per sample word | sample omitted |
 | Browser watchdog | 10 s per call | worker restarted |
-| Engine WASM | 298 KB gzipped (budget 700) | size check fails |
-| Export WASM | 887 KB gzipped (budget 1,000) | size check fails |
+| Engine WASM | 404 KB gzipped (budget 700) | size check fails |
+| Export WASM | 967 KB gzipped (budget 1,000: little room left) | size check fails |
+| Pad startup JS | 311 KB gzipped | — |
 | PNG export | 8,192 px per side | image scaled down to fit |
 
 ## Known issues
 
 - The TM loop detector stores every configuration with its tape: memory grows quadratically on
-  long runs.
-- TikZ output hasn't been compiled with LaTeX yet (no LaTeX on the build Mac).
+  long runs. `sim/cost` keeps the time bounded (a runaway TM stops in 0.71 s); the rolling-hash
+  tape that removes the copying is parked on branch `perf-tape-wip`.
+- Speed (native release, 12 NOV 2026): every sample runs in under 10 ms except the TM sample
+  (~65 ms).
+- The export WASM is at 967 of its 1,000 KB gzipped budget: a new font or library won't fit
+  without removing something.
 - DCF equivalence is not built yet (E702).
 - `is_ambiguous(G, upto: n)` only searches words up to length n; it can never say a grammar is
   unambiguous, and its record's `note` says so.
@@ -65,7 +71,8 @@ The site has 143 pages; the largest file is the export WASM (2.2 MB raw).
 3. **"Why not a server for heavy work?"** — Cost, privacy and offline use. An HTTP API on Workers
    is planned for tools and AI, not for the Pad.
 4. **"What are you worst at?"** — Long Turing-machine runs (configuration storage) and big
-   Hopcroft inputs; both are known and listed.
+   Hopcroft inputs; both are known and listed. Runaway TMs at least fail fast now: the step
+   budget charges for tape length (`sim/cost`).
 5. **"What does it cost per user?"** — Nothing measurable: static files from a CDN.
 
 ## Self-test
@@ -73,5 +80,5 @@ The site has 143 pages; the largest file is the export WASM (2.2 MB raw).
 <details class="selftest"><summary>1. What does Delta cost to run per month?</summary>₹0 (Cloudflare Free plans, existing domain).</details>
 <details class="selftest"><summary>2. Default state budget?</summary>100,000.</details>
 <details class="selftest"><summary>3. Pages Free file limit?</summary>20,000 files per site; 25 MiB per file.</details>
-<details class="selftest"><summary>4. Name two known issues.</summary>TM loop detector memory; TikZ untested; CNF/CYK/PDA↔CFG missing.</details>
+<details class="selftest"><summary>4. Name two known issues.</summary>TM loop detector memory; slow Hopcroft on large DFAs; DCF equivalence missing; export WASM near its size budget.</details>
 <details class="selftest"><summary>5. What verdict does a run get when the step budget runs out?</summary><code>unknown</code>.</details>
