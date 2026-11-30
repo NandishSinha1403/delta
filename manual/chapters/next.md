@@ -20,12 +20,12 @@ Readers: **owner**, **visitor**.
 | 6 | Grammars (`cnf`, `parse` with CYK and Earley, `derive`, `to_pda`, `to_cfg`), Moore λ syntax and Mealy ↔ Moore, storage views in the Pad, four new tool pages | 11 NOV 2026 |
 | 6b | `main` = `v2` (PR #6), deploys from GitHub Actions once the Cloudflare secrets exist; IBM Plex Mono as the one code font (Q-32); `pump`, `myhill_nerode`, `gnf`, bounded `is_ambiguous`, `to_single_tape`; the pumping-lemma tool page | 11 NOV 2026 |
 | 7 | Polish: notation profiles hmu/linz (ε, union, blank), JFLAP import/export ("Open file…"), presentation mode, themes, one renderer for screen and export, TikZ compiled by tectonic in CI, axe-core WCAG 2.2 AA audit in both themes, the `sim/cost` step budget | 12 NOV 2026 |
+| 7b | A Turing machine's tuple in each profile's book order: (Q, Σ, Γ, δ, q0, B, F) under hmu, □ under linz, (…, q_accept, q_reject) under the default (`notation/tuple`, conformance 78) | 30 NOV 2026 |
 
 ## Next
 
-- **Before v2.0:** TM tuples in the hmu/linz notations ((Q, Σ, Γ, δ, q0, B, F), accept on
-  entering F, blank B or □); deploy the Phase 7 work; release `deltac` 2.0.0-rc.1 through
-  Homebrew and crates.io (waits for the owner's tokens and the tap repo).
+- **Before v2.0:** release `deltac` 2.0.0-rc.1 through Homebrew and crates.io (waits for the
+  owner's tokens and the tap repo).
 - **Performance, later:** a rolling-hash tape so a TM step doesn't copy the tape (branch
   `perf-tape-wip`).
 - **Phase 8, mobile:** Capacitor apps for Android and iOS.
@@ -45,8 +45,8 @@ and saved projects with short links, `choose` (nondeterministic programs), reduc
 3. **"What would an MCP server do?"** — Let an assistant write a Delta program, run it, read the
    JSON (including counterexamples) and fix it — a tight loop for teaching and grading.
 4. **"What won't you build?"** — A proof assistant, or anything that hides undecidability.
-5. **"When is v2 'done'?"** — Phases 1–7 are built and `main` = `v2` (PR #6). v2.0 ships with
-   the TM notation, a deploy and the first `deltac` release.
+5. **"When is v2 'done'?"** — Phases 1–7 are built, deployed, and `main` = `v2` (PR #6). v2.0
+   ships with the first `deltac` release.
 
 ## Self-test
 

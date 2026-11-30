@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import type { MachineView, ObjectView } from '../engine/api';
 import { useCurrentObject } from './current';
 import { EngineStatus } from './Status';
-import { regexLine, tupleOf, type TupleLine } from './tuple-format';
+import { regexLine, tupleOf, type TupleLine, type TupleMachine } from './tuple-format';
 
 /** One line of math. KaTeX's HTML is hidden from screen readers, which read `text` instead. */
 export function Math({ line, block = false }: { line: TupleLine; block?: boolean }) {
@@ -69,7 +69,7 @@ export function DeltaTable({ name, machine }: { name: string; machine: MachineVi
   );
 }
 
-function MachineTuple({ object, machine }: { object: ObjectView; machine: MachineView }) {
+function MachineTuple({ object, machine }: { object: ObjectView; machine: TupleMachine }) {
   const t = tupleOf(object.name, machine);
   const gnfa = machine.kind === 'gnfa';
   return (
@@ -84,6 +84,11 @@ function MachineTuple({ object, machine }: { object: ObjectView; machine: Machin
         <li>
           <Math line={t.sigma} />,
         </li>
+        {t.gamma && (
+          <li>
+            <Math line={t.gamma} />,
+          </li>
+        )}
         <li>
           {gnfa ? (
             <Math
@@ -100,20 +105,12 @@ function MachineTuple({ object, machine }: { object: ObjectView; machine: Machin
             <DeltaTable name={object.name} machine={machine} />
           </div>
         </li>
-        <li>
-          <Math line={t.start} /> is the start state, and
-        </li>
-        <li>
-          {gnfa ? (
-            <>
-              <Math line={t.accept} /> is the accept state.
-            </>
-          ) : (
-            <>
-              <Math line={t.accept} />.
-            </>
-          )}
-        </li>
+        {t.tail.map((item, i) => (
+          <li key={i}>
+            <Math line={item.line} />
+            {/^[.,]/.test(item.words) ? item.words : ` ${item.words}`}
+          </li>
+        ))}
       </ol>
       <p className="mt-4 text-xs text-muted">{t.definition}</p>
     </>

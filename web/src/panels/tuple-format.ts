@@ -1,6 +1,20 @@
 // The formal tuple in the book's notation, as TeX for KaTeX and as plain text for screen readers.
 import type { MachineView } from '../engine/api';
 
+/** The engine's tuple for a machine with a tape, in the notation profile's book order
+ * (SEMANTICS §10.6, `notation/tuple`). `accept-reject`: (Q, Σ, Γ, δ, q₀, q_accept, q_reject);
+ * `blank-final`: (Q, Σ, Γ, δ, q₀, b, F). Absent or null for machines without a tape. */
+export interface TapeTuple {
+  form: 'accept-reject' | 'blank-final';
+  gamma: string[];
+  blank: string;
+  accept: string[];
+  reject: string | null;
+}
+
+/** A machine view as the engine sends it to the Pad (the generated type has no `tuple`). */
+export type TupleMachine = MachineView & { tuple?: TapeTuple | null };
+
 const TEX_SPECIAL = /[\\{}$&#^_%~]/g;
 
 function texText(s: string): string {
@@ -27,6 +41,7 @@ export function texSymbol(s: string): string {
   if (s === 'ε') return '\\varepsilon';
   if (s === 'λ') return '\\lambda';
   if (s === '□') return '\\Box';
+  if (s === '⊔') return '\\sqcup';
   return texText(s);
 }
 
@@ -51,21 +66,30 @@ export interface Tuple {
   header: TupleLine;
   states: TupleLine;
   sigma: TupleLine;
+  /** The tape alphabet, for machines with a tape. */
+  gamma: TupleLine | null;
   start: TupleLine;
   accept: TupleLine;
+  /** The items after δ, each a line and the words that follow it ("is the start state, and"). */
+  tail: { line: TupleLine; words: string }[];
   /** Where the definition comes from. */
   definition: string;
 }
 
-/** The parts of the formal tuple, phrased as in Example 1.7 (DFA), 1.38 (NFA) or Def 1.64 (GNFA). */
-export function tupleOf(name: string, m: MachineView): Tuple {
+/** The parts of the formal tuple, phrased as in Example 1.7 (DFA), 1.38 (NFA) or Def 1.64 (GNFA),
+ * and for a machine with a tape in the order the engine chose for the notation profile. */
+export function tupleOf(name: string, m: TupleMachine): Tuple {
   const names = m.states.map((s) => s.name);
   const start = m.states.find((s) => s.start)?.name ?? '?';
   const accept = m.states.filter((s) => s.accept).map((s) => s.name);
   const sigma = { tex: `\\Sigma = ${texSet(m.sigma, texSymbol)}`, text: `Σ = ${formatSet(m.sigma)}` };
   const states = { tex: `Q = ${texSet(names)}`, text: `Q = ${formatSet(names)}` };
+  const startLine = { tex: texName(start), text: start };
+  const startItem = { line: startLine, words: 'is the start state, and' };
+  const finalSet = { tex: `F = ${texSet(accept)}`, text: `F = ${formatSet(accept)}` };
   if (m.kind === 'gnfa') {
     const accepting = accept[0] ?? '?';
+    const acceptLine = { tex: texName(accepting), text: accepting };
     return {
       header: {
         tex: `${texName(name)} = (Q, \\Sigma, \\delta, ${texName(start)}, ${texName(accepting)})`,
@@ -73,9 +97,53 @@ export function tupleOf(name: string, m: MachineView): Tuple {
       },
       states,
       sigma,
-      start: { tex: texName(start), text: start },
-      accept: { tex: texName(accepting), text: accepting },
+      gamma: null,
+      start: startLine,
+      accept: acceptLine,
+      tail: [startItem, { line: acceptLine, words: 'is the accept state.' }],
       definition: 'the gnfa model (labels regex; special-form)',
+    };
+  }
+  const t = m.tuple;
+  if (t) {
+    const gamma = { tex: `\\Gamma = ${texSet(t.gamma, texSymbol)}`, text: `Γ = ${formatSet(t.gamma)}` };
+    const definition = `the ${m.kind} model`;
+    if (t.form === 'accept-reject') {
+      const acc = t.accept[0] ?? '?';
+      const rej = t.reject ?? '?';
+      const accLine = { tex: texName(acc), text: acc };
+      const rejLine = { tex: texName(rej), text: rej };
+      return {
+        header: {
+          tex: `${texName(name)} = (Q, \\Sigma, \\Gamma, \\delta, ${texName(start)}, ${texName(acc)}, ${texName(rej)})`,
+          text: `${name} = (Q, Σ, Γ, δ, ${start}, ${acc}, ${rej})`,
+        },
+        states,
+        sigma,
+        gamma,
+        start: startLine,
+        accept: accLine,
+        tail: [startItem, { line: accLine, words: 'is the accept state, and' }, { line: rejLine, words: 'is the reject state.' }],
+        definition,
+      };
+    }
+    const blank = { tex: texSymbol(t.blank), text: t.blank };
+    return {
+      header: {
+        tex: `${texName(name)} = (Q, \\Sigma, \\Gamma, \\delta, ${texName(start)}, ${blank.tex}, F)`,
+        text: `${name} = (Q, Σ, Γ, δ, ${start}, ${t.blank}, F)`,
+      },
+      states,
+      sigma,
+      gamma,
+      start: startLine,
+      accept: finalSet,
+      tail: [
+        { line: startLine, words: 'is the start state,' },
+        { line: blank, words: 'is the blank symbol, and' },
+        { line: finalSet, words: 'is the set of final states.' },
+      ],
+      definition,
     };
   }
   return {
@@ -85,8 +153,10 @@ export function tupleOf(name: string, m: MachineView): Tuple {
     },
     states,
     sigma,
-    start: { tex: texName(start), text: start },
-    accept: { tex: `F = ${texSet(accept)}`, text: `F = ${formatSet(accept)}` },
+    gamma: null,
+    start: startLine,
+    accept: finalSet,
+    tail: [startItem, { line: finalSet, words: '.' }],
     definition: `the ${m.kind} model`,
   };
 }

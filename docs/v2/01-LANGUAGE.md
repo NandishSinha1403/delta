@@ -561,6 +561,37 @@ tuple, the δ-table and the diagram. Every spelling is always read (`ε` `λ` `e
 except `B`: it is the blank only under `hmu`, and only in the labels of a machine with a tape
 (`q0 -B → R-> q1`); in an alphabet such as `alphabet A, B` it stays an ordinary symbol. Ambiguous input (for example `a+b` under the default profile) is a warning with quick fixes, never a silent guess.
 
+**Turing machines in each book's tuple.** A `tm` accepts on entering an accept state and rejects
+when no move applies (§4), so a machine written the HMU or Linz way needs no `reject` field: F is
+its set of final states. The formal tuple (the Pad's Tuple view) is printed in the profile's
+book order, with the profile's blank:
+
+| Profile | A machine with a tape is printed as |
+|---|---|
+| `default` | (Q, Σ, Γ, δ, q₀, q_accept, q_reject), when it has one accept state and a `reject` state; otherwise (Q, Σ, Γ, δ, q₀, ⊔, F) |
+| `hmu` | (Q, Σ, Γ, δ, q₀, B, F) |
+| `linz` | (Q, Σ, Γ, δ, q₀, □, F) |
+| custom | (Q, Σ, Γ, δ, q₀, its blank, F) |
+
+Under `hmu` and `linz` a declared `reject` state is not in the tuple: it is one of Q, with no moves.
+
+```delta
+use notation "hmu"
+tm M {
+  Q = {q0, q1, q2, q3}
+  Σ = {0, 1}
+  Γ = {0, 1, B}
+  q0 = q0
+  F = {q2, q3}
+  q0 -0 → 0, R-> q0
+  q0 -1 → 1, R-> q1
+  q1 -B → B, L-> q2
+  q0 -B → B, S-> q3
+}
+check M accepts "001", ""          // enters q2 or q3, a final state
+check M rejects "011", "10"        // no move from q1 on 1: reject
+```
+
 ## 11. Grammars
 
 ```delta

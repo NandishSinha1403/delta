@@ -38,6 +38,18 @@ prelude. **Why:** one simulator and one checker for everything; new models (a tw
 machine, a queue automaton) need no engine code; classes follow from storage (two stacks or two
 counters → Recognizable).
 
+## Notation profiles: spelling, never meaning
+
+`use notation "hmu"` or `"linz"` switches to another textbook's spellings: `+` as regex union,
+λ for the empty word, B or □ for the blank, and a Turing machine's tuple in that book's order —
+(Q, Σ, Γ, δ, q0, B, F) under hmu, (Q, Σ, Γ, δ, q0, □, F) under linz, and under the default
+(Q, Σ, Γ, δ, q0, q_accept, q_reject) when the machine has one accept state and a reject state.
+Profiles live only in the lexer and the printers (`notation.rs`, rule `notation/tuple` in
+`pad.rs`); no value depends on them. **Why:** students use different books, but a machine must
+mean the same thing in every one, so a program and its tests never change behaviour with the
+profile. The `tm` model already fits all three books: it accepts on entering an accept state and
+rejects when no move applies, so an HMU-style machine is just F with no `reject` field.
+
 ## A tree-walking interpreter
 
 The AST is evaluated directly, strictly, left to right; closures capture values. **Why:**
@@ -74,6 +86,9 @@ not just taught.
    `show M.run(w)`, `check M accepts …` to one test per word (SEMANTICS §10).
 6. **"Static or dynamic typing?"** — Dynamically checked at run time, with static inference
    where it's cheap: names, arities, classes, machine well-formedness.
+7. **"How do you support several textbooks?"** — Notation profiles change spellings and the
+   printed tuple, never the semantics; the tm model's halting acceptance (accept on entering F,
+   no move = reject) covers the HMU, Linz and default forms with one simulator.
 
 ## Self-test
 
@@ -82,3 +97,4 @@ not just taught.
 <details class="selftest"><summary>3. What is a model, in Delta?</summary>A descriptor: input mode, storages, acceptance, determinism, totality — defined in the prelude.</details>
 <details class="selftest"><summary>4. Why a tree-walker?</summary>Programs are small; heavy work is in Rust built-ins.</details>
 <details class="selftest"><summary>5. Where does recovery resume after an error?</summary>At the next newline/semicolon at brace depth 0, or a closing brace.</details>
+<details class="selftest"><summary>6. How is a TM's tuple printed under hmu, linz and the default profile?</summary>(Q, Σ, Γ, δ, q0, B, F); (Q, Σ, Γ, δ, q0, □, F); (Q, Σ, Γ, δ, q0, q_accept, q_reject) with one accept and a reject state, else (Q, Σ, Γ, δ, q0, ⊔, F).</details>

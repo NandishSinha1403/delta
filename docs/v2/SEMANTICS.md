@@ -463,6 +463,11 @@ same core tokens (`+`→union under `hmu` and `linz`, `λ`→ε, `□`→⊔ alw
 tape machine's labels only), so no core value depends on the profile. A run starts with the
 default spellings; `use notation p` sets the printer's spellings for the rest of the run
 (`notation/print`): ε/λ for the empty word, ⊔/B/□ for the blank, ∪/+ for regex union.
+The formal tuple of a machine whose model has a tape storage is printed in the profile's order
+(`notation/tuple`, 01 §10): under `default`, (Q, Σ, Γ, δ, q₀, q_accept, q_reject) when |F| = 1
+and q_r is declared, else (Q, Σ, Γ, δ, q₀, ⊔, F); under `hmu`, `linz` and custom profiles,
+(Q, Σ, Γ, δ, q₀, b, F) with b the profile's blank. Γ is printed with the same blank spelling.
+The tuple is only printed; the machine (§2.1) and its runs (§3) are the same under every profile.
 
 ## 11. Grammar, transducer, regular and machine built-ins (01 §12)
 

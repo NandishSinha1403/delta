@@ -1,6 +1,6 @@
 # Delta 2 — Progress
 
-_Last updated: 2026-11-11 (main = v2 via PR #6; IBM Plex Mono code font; the five Phase 6 leftovers and the pumping-lemma tool)_
+_Last updated: 2026-11-30 (TM tuples per notation profile; site and manual deployed). Before: 2026-11-11 (main = v2 via PR #6; IBM Plex Mono code font; the five Phase 6 leftovers and the pumping-lemma tool)_
 
 ## Current state
 
@@ -225,9 +225,14 @@ a11y colors, `sim/cost` (deploy from the Mac, or add the Cloudflare secrets so `
 - Local checks (owner, 2026-11-12): only fmt, clippy and the touched crate's tests locally; the
   full suite runs in GitHub Actions; check `uptime` first; no local benchmark over a few seconds.
 
-**Left before v2.0:** (1) notation "states" (owner's answer, 2026-11-12): under hmu/linz a TM may be
-written as (Q, Σ, Γ, δ, q0, B, F), accepting on entering a state in F, no move = reject, blank B
-(hmu) / □ (linz), tuple printed in that book's order; spec change first. (2) Deploy. (3) Release:
+**2026-11-30:** TM tuples per profile done (01 §10, SEMANTICS §10.6 `notation/tuple`, conformance
+78; `pad.rs` sends `machine.tuple`, `tuple-format.ts` typesets it). The tm model already accepted
+on entering F with no move = reject, so only printing changed. Default profile prints
+(Q, Σ, Γ, δ, q0, q_accept, q_reject) only with one accept state and a reject state, else
+(Q, Σ, Γ, δ, q0, ⊔, F) (C). Site and manual deployed 2026-11-30 from the Mac. ⌘⌥P checked on
+the live Pad in Chrome (opens, steps, Esc closes).
+
+**Left before v2.0:** (1) ~~notation "states"~~ done. (2) ~~Deploy~~ done 2026-11-30. (3) Release:
 waits for the owner's `HOMEBREW_TAP_TOKEN`, `CARGO_REGISTRY_TOKEN` and the
 `NandishSinha1403/homebrew-tap` repo; then tag v2.0.0-rc.1, install with brew and the shell
 script, show the owner, then deploy /download. (4) The owner's ⌘⌥P result in Chrome on a Mac.

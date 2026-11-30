@@ -1,0 +1,14 @@
+use notation "hmu"
+tm M {
+  Q = {q0, q1, q2, q3}
+  Σ = {0, 1}
+  Γ = {0, 1, B}
+  q0 = q0
+  F = {q2, q3}
+  q0 -0 → 0, R-> q0
+  q0 -1 → 1, R-> q1
+  q1 -B → B, L-> q2
+  q0 -B → B, S-> q3
+}
+check M accepts "001", ""          // enters q2 or q3, a final state
+check M rejects "011", "10"        // no move from q1 on 1: reject

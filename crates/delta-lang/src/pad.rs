@@ -102,6 +102,36 @@ pub fn machine_view(m: &Machine) -> Json {
         "edges": edges,
         "table": { "columns": columns, "rows": rows },
         "groups": [],
+        "tuple": tape_tuple(m, &names),
+    })
+}
+
+/// The formal tuple of a machine with a tape, in the notation profile's book order
+/// (`notation/tuple`, SEMANTICS §10.6). `null` for machines without a tape, whose tuple the Pad
+/// writes as (Q, Σ, δ, q₀, F).
+///
+/// `form` is `"accept-reject"` for (Q, Σ, Γ, δ, q₀, q_accept, q_reject) and `"blank-final"` for
+/// (Q, Σ, Γ, δ, q₀, b, F), where b is `blank`.
+fn tape_tuple(m: &Machine, names: &[String]) -> Json {
+    if m.eff.tapes() == 0 {
+        return Json::Null;
+    }
+    let name = |q: usize| names.get(q).cloned().unwrap_or_default();
+    let accept: Vec<String> = m.accept.iter().map(|&q| name(q)).collect();
+    let profile = crate::notation::current();
+    // The default profile writes the single accept and reject states into the tuple; every other
+    // profile (and a default-profile machine without that shape) uses the blank and F.
+    let accept_reject = profile.name == "default" && accept.len() == 1 && m.reject.is_some();
+    json!({
+        "form": if accept_reject { "accept-reject" } else { "blank-final" },
+        "gamma": m.tape_alpha.iter().map(|s| sym_text(s)).collect::<Vec<_>>(),
+        "blank": sym_text(&m.blank),
+        "accept": accept,
+        // Under accept-reject the reject state is part of the tuple; otherwise it is only one of Q.
+        "reject": match (accept_reject, m.reject) {
+            (true, Some(q)) => Json::String(name(q)),
+            _ => Json::Null,
+        },
     })
 }
 
@@ -635,5 +665,54 @@ mod tests {
         let tape = &t["run"]["steps"][1]["configs"][0]["tapes"][0];
         assert_eq!(tape["cells"], json!(["1", "0"]), "{t}");
         assert_eq!(tape["head"], json!(1));
+    }
+
+    /// The `tuple` of the first object in `src`'s document.
+    fn tuple_of(src: &str) -> Json {
+        document(src)["objects"][0]["machine"]["tuple"].clone()
+    }
+
+    const TM_BODY: &str = "{\n  Q = {q0, q1, q2, q3}\n  Σ = {0, 1}\n  q0 = q0\n  F = {q2, q3}\n  q0 -0 → 0, R-> q0\n  q0 -1 → 1, R-> q1\n  q1 -⊔ → ⊔, L-> q2\n  q0 -⊔ → ⊔, S-> q3\n}";
+
+    #[test]
+    fn a_tape_machine_has_its_tuple_in_the_profile_order() {
+        // hmu and linz: (Q, Σ, Γ, δ, q0, b, F) with their blank, also in Γ.
+        let hmu = tuple_of(&format!("use notation \"hmu\"\ntm M {TM_BODY}"));
+        assert_eq!(hmu["form"], json!("blank-final"), "{hmu}");
+        assert_eq!(hmu["blank"], json!("B"));
+        assert_eq!(hmu["accept"], json!(["q2", "q3"]));
+        assert!(
+            hmu["gamma"]
+                .as_array()
+                .is_some_and(|g| g.contains(&json!("B"))),
+            "{hmu}"
+        );
+        let linz = tuple_of(&format!("use notation \"linz\"\ntm M {TM_BODY}"));
+        assert_eq!(linz["blank"], json!("□"), "{linz}");
+        // Default, two accept states and no reject: the general form with ⊔.
+        let general = tuple_of(&format!("tm M {TM_BODY}"));
+        assert_eq!(
+            (general["form"].clone(), general["blank"].clone()),
+            (json!("blank-final"), json!("⊔"))
+        );
+        // Default with one accept and a reject state: (…, q_accept, q_reject).
+        let sipser = tuple_of(
+            "tm T {\n  alphabet 0\n  start s\n  accept h\n  reject r\n  s -0 → R-> s\n  s -⊔ → R-> h\n}",
+        );
+        assert_eq!(sipser["form"], json!("accept-reject"), "{sipser}");
+        assert_eq!(
+            (sipser["accept"].clone(), sipser["reject"].clone()),
+            (json!(["h"]), json!("r"))
+        );
+        // The same machine under hmu: the reject state is only one of Q.
+        let hmu_reject = tuple_of(
+            "use notation \"hmu\"\ntm T {\n  alphabet 0\n  start s\n  accept h\n  reject r\n  s -0 → R-> s\n  s -⊔ → R-> h\n}",
+        );
+        assert_eq!(hmu_reject["reject"], Json::Null, "{hmu_reject}");
+        // No tape, no tuple.
+        assert_eq!(
+            tuple_of("dfa D {\n  alphabet a\n  start p\n  accept p\n  p -a-> p\n}"),
+            Json::Null
+        );
     }
 }

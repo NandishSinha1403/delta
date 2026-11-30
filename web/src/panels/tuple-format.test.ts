@@ -33,6 +33,41 @@ describe('tuple formatting', () => {
     expect(t.definition).toBe('the dfa model');
   });
 
+  it('writes a Turing machine in the profile’s book order', () => {
+    const tm = {
+      ...M1,
+      kind: 'tm',
+      table: { columns: ['moves'], rows: [] },
+    };
+    // hmu: (Q, Σ, Γ, δ, q0, B, F).
+    const hmu = tupleOf('M', {
+      ...tm,
+      tuple: { form: 'blank-final', gamma: ['0', '1', 'B'], blank: 'B', accept: ['q2'], reject: null },
+    });
+    expect(hmu.header.text).toBe('M = (Q, Σ, Γ, δ, q1, B, F)');
+    expect(hmu.gamma?.text).toBe('Γ = {0, 1, B}');
+    expect(hmu.tail.map((i) => `${i.line.text} ${i.words}`)).toEqual([
+      'q1 is the start state,',
+      'B is the blank symbol, and',
+      'F = {q2} is the set of final states.',
+    ]);
+    // linz: the blank is □, typeset as \Box.
+    const linz = tupleOf('M', {
+      ...tm,
+      tuple: { form: 'blank-final', gamma: ['0', '□'], blank: '□', accept: ['q2'], reject: null },
+    });
+    expect(linz.header.tex).toBe('M = (Q, \\Sigma, \\Gamma, \\delta, q_{1}, \\Box, F)');
+    // default with one accept and a reject state: Sipser's 7-tuple.
+    const sipser = tupleOf('M', {
+      ...tm,
+      tuple: { form: 'accept-reject', gamma: ['0', '1', '⊔'], blank: '⊔', accept: ['q2'], reject: 'q3' },
+    });
+    expect(sipser.header.text).toBe('M = (Q, Σ, Γ, δ, q1, q2, q3)');
+    expect(sipser.tail.at(-1)?.words).toBe('is the reject state.');
+    // No tuple from the engine (no tape): the 5-tuple, without Γ.
+    expect(tupleOf('M1', M1).gamma).toBeNull();
+  });
+
   it('typesets names the way the book does', () => {
     expect(texName('q12')).toBe('q_{12}');
     expect(texName('{q1,q3}')).toBe('\\{q_{1}, q_{3}\\}');
