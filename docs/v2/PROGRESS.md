@@ -308,6 +308,23 @@ in `Presentation.tsx`. (5) Search Console: `nandish.dev` verified 2026-12-24 (TX
 `google-site-verification=…` at name.com; keep it), sitemap-index.xml submitted. Bing: waits for
 the owner to sign in at bing.com/webmasters, then import from Google.
 
+Site deployed 2026-12-24 from the Mac (Download button, rc.1 links, `.well-known` placeholders,
+`_headers`); `https://delta.nandish.dev/download/` links return 200.
+
+**Left to do (2026-12-24):**
+- Owner: sign in at bing.com/webmasters; then an agent imports the site from Search Console.
+- Owner, for the app stores: everything in the Phase 8 checklist above (accounts, keystore, the
+  9 secrets, Team ID and SHA-256 into `site/public/.well-known/`, `/privacy` page, support email,
+  screenshots, submission). Neither app has run on a device yet; CI builds both (`mobile.yml` green
+  on `f66fd19`).
+- 2.0.0: tag it (not a prerelease), which also publishes the crates (`CARGO_REGISTRY_TOKEN` is
+  set); then switch /download and docs/terminal back to `releases/latest`.
+- Not tested: Linux, Intel Mac, Windows and .deb installers of rc.1.
+- The owner's local checkout had uncommitted `manual:begin/end` markers and a `videos/` ignore
+  entry, and was behind `origin/v2`: commit them, then pull.
+- Later: rolling-hash TM tape (`perf-tape-wip`), on-screen diagrams on `delta-render`, a rate
+  limit on the manual's password page, export .wasm near its 1000 KB budget.
+
 1. Read `CLAUDE.md`, then this file.
 2. **Domain — done 2026-11-09.** The CNAME `delta` → `delta-17m.pages.dev` is live; the Pages
    domain and its Let's Encrypt certificate are `active`, and https://delta.nandish.dev serves v2.
