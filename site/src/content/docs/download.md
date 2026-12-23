@@ -3,6 +3,8 @@ title: Download deltac
 description: "Install deltac, Delta's command-line tool, on macOS, Linux or Windows: Homebrew, a shell script, a .deb, an MSI, PowerShell or cargo."
 ---
 
+<!-- shortcut: links name v2.0.0-rc.1 because GitHub's releases/latest skips prereleases; at 2.0.0 switch this page and docs/terminal.md back to releases/latest. -->
+
 `deltac` runs Delta programs in a terminal, draws machines as SVG, PNG, PDF or TikZ, and has a
 REPL. It uses the same engine as the [Pad](/pad/). What it can do is on the
 [Terminal](/docs/terminal/) page.
@@ -18,7 +20,7 @@ brew install nandishsinha1403/tap/delta-lang
 Or with the install script (Apple Silicon and Intel):
 
 ```sh
-curl --proto '=https' --tlsv1.2 -LsSf https://github.com/NandishSinha1403/delta/releases/latest/download/delta-cli-installer.sh | sh
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/NandishSinha1403/delta/releases/download/v2.0.0-rc.1/delta-cli-installer.sh | sh
 ```
 
 ## Linux
@@ -26,13 +28,13 @@ curl --proto '=https' --tlsv1.2 -LsSf https://github.com/NandishSinha1403/delta/
 The install script works on any distribution (x86-64 and ARM64; the binary is static):
 
 ```sh
-curl --proto '=https' --tlsv1.2 -LsSf https://github.com/NandishSinha1403/delta/releases/latest/download/delta-cli-installer.sh | sh
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/NandishSinha1403/delta/releases/download/v2.0.0-rc.1/delta-cli-installer.sh | sh
 ```
 
 On Debian and Ubuntu, a `.deb` (use `arm64` instead of `amd64` on ARM):
 
 ```sh
-curl -LO https://github.com/NandishSinha1403/delta/releases/latest/download/delta-lang-amd64.deb
+curl -LO https://github.com/NandishSinha1403/delta/releases/download/v2.0.0-rc.1/delta-lang-amd64.deb
 sudo apt install ./delta-lang-amd64.deb
 ```
 
@@ -43,15 +45,16 @@ Homebrew on Linux works too: `brew install nandishsinha1403/tap/delta-lang`.
 In PowerShell:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -c "irm https://github.com/NandishSinha1403/delta/releases/latest/download/delta-cli-installer.ps1 | iex"
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/NandishSinha1403/delta/releases/download/v2.0.0-rc.1/delta-cli-installer.ps1 | iex"
 ```
 
 Or download the installer:
-[delta-cli-x86_64-pc-windows-msvc.msi](https://github.com/NandishSinha1403/delta/releases/latest/download/delta-cli-x86_64-pc-windows-msvc.msi).
+[delta-cli-x86_64-pc-windows-msvc.msi](https://github.com/NandishSinha1403/delta/releases/download/v2.0.0-rc.1/delta-cli-x86_64-pc-windows-msvc.msi).
 
 ## With cargo
 
-With a recent stable Rust ([rustup](https://rustup.rs)), on any platform:
+From 2.0.0 (the release candidate is not on crates.io), with a recent stable Rust
+([rustup](https://rustup.rs)), on any platform:
 
 ```sh
 cargo install delta-cli
@@ -68,7 +71,7 @@ deltac repl
 
 ## All files
 
-Every release on [GitHub](https://github.com/NandishSinha1403/delta/releases/latest) has these,
+Every release on [GitHub](https://github.com/NandishSinha1403/delta/releases/tag/v2.0.0-rc.1) has these,
 each with a `.sha256` checksum:
 
 | Platform | File |

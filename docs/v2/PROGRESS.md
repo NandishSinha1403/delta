@@ -1,6 +1,6 @@
 # Delta 2 — Progress
 
-_Last updated: 2026-12-24 (Phase 8: mobile apps built; store steps wait on the owner). Before: 2026-11-30 (TM tuples per notation profile; site and manual deployed)_
+_Last updated: 2026-12-24 (Phase 8 mobile apps built; v2.0.0-rc.1 released; Search Console verified; Download button). Before: 2026-11-30 (TM tuples per notation profile; site and manual deployed)_
 
 ## Current state
 
@@ -297,13 +297,16 @@ on entering F with no move = reject, so only printing changed. Default profile p
 (Q, Σ, Γ, δ, q0, ⊔, F) (C). Site and manual deployed 2026-11-30 from the Mac. ⌘⌥P checked on
 the live Pad in Chrome (opens, steps, Esc closes).
 
-**Left before v2.0:** (1) ~~notation "states"~~ done. (2) ~~Deploy~~ done 2026-11-30. (3) Release:
-waits for the owner's `HOMEBREW_TAP_TOKEN`, `CARGO_REGISTRY_TOKEN` and the
-`NandishSinha1403/homebrew-tap` repo; then tag v2.0.0-rc.1, install with brew and the shell
-script, show the owner, then deploy /download. (4) ~~⌘⌥P on a Mac~~ checked 2026-11-30; the CI
+**Left before v2.0:** (1) ~~notation "states"~~ done. (2) ~~Deploy~~ done 2026-11-30. (3) ~~Release~~ v2.0.0-rc.1 done 2026-12-24: GitHub prerelease, Homebrew formula in
+`NandishSinha1403/homebrew-tap`, both secrets set; `brew install nandishsinha1403/tap/delta-lang`
+and the shell script tested on macOS arm64 (Linux, Intel, Windows and .deb not tested). GitHub's
+`releases/latest` skips prereleases, so /download and docs/terminal link the rc.1 tag: switch
+back to `releases/latest` at 2.0.0 (also publishes the crates). The front page header has a
+Download button that names the visitor's platform. (4) ~~⌘⌥P on a Mac~~ checked 2026-11-30; the CI
 flake was a late `fullscreenchange` from the previous presentation's exit ending the new one, fixed
-in `Presentation.tsx`. (5) Search Console / Bing TXT records at name.com: Google's property
-`nandish.dev` is added, waiting on the TXT record (the owner signs in to name.com).
+in `Presentation.tsx`. (5) Search Console: `nandish.dev` verified 2026-12-24 (TXT
+`google-site-verification=…` at name.com; keep it), sitemap-index.xml submitted. Bing: waits for
+the owner to sign in at bing.com/webmasters, then import from Google.
 
 1. Read `CLAUDE.md`, then this file.
 2. **Domain — done 2026-11-09.** The CNAME `delta` → `delta-17m.pages.dev` is live; the Pages

@@ -187,9 +187,13 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       <nav class="nav-center" aria-label="Main">
         {nav.map(([label, href]) => <a href={href}>{label}</a>)}
       </nav>
-      <a class="btn-square btn-small nav-cta" href="/pad/">
+      <a class="btn-square btn-small btn-ghost nav-cta" href="/pad/">
         Open the Pad
         <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5" /></svg>
+      </a>
+      <a class="btn-square btn-small nav-cta" href="/download/" data-download>
+        <span>Download</span>
+        <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2v7M3 6l3 3 3-3M2 11h8" /></svg>
       </a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
         <span></span><span></span>
@@ -199,6 +203,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     <div id="mobile-menu" class="mobile-menu" hidden>
       <nav aria-label="Main">
         {nav.map(([label, href]) => <a href={href}>{label}</a>)}
+        <a href="/download/" data-download><span>Download</span></a>
       </nav>
       <a class="btn-square btn-large" href="/pad/">
         Open the Pad
@@ -394,6 +399,20 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       document.addEventListener('keydown', (e) => e.key === 'Escape' && setOpen(false));
       menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
 
+      // Download button: name the visitor's platform and jump to its section of /download/.
+      // Phones and unknown platforms keep the plain "Download" link.
+      const ua = navigator.userAgent;
+      const os = /iPhone|iPad|Android/.test(ua) ? null
+        : /Win/.test(ua) ? ['Windows', 'windows']
+        : /Mac/.test(ua) ? ['macOS', 'macos']
+        : /Linux|X11|CrOS/.test(ua) ? ['Linux', 'linux']
+        : null;
+      document.querySelectorAll<HTMLAnchorElement>('[data-download]').forEach((a) => {
+        if (!os) return;
+        a.href = `/download/#${os[1]}`;
+        a.querySelector('span')!.innerHTML = `Download<span class="os"> for ${os[0]}</span>`;
+      });
+
       // The trace: pick a run, and step its rows (the head bar of the current step turns blue).
       const trace = document.querySelector<HTMLElement>('[data-trace]');
       if (trace) {
@@ -493,6 +512,13 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       .btn-square:hover { background: #e6e6e6; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.08); }
       .btn-square .arrow { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; }
       .btn-large { font-size: 20px; padding: 14px 20px; }
+      .btn-ghost { background: transparent; color: var(--white); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
+      .btn-ghost:hover { background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px var(--white); }
+      .site-header .nav-cta { min-height: 44px; white-space: nowrap; }
+      @media (max-width: 1100px) { .site-header .os { display: none; } }
+      /* The hero right below has the same Open the Pad button. */
+      @media (max-width: 860px) { .site-header .btn-ghost { display: none; } }
+      .site-header .nav-cta + .nav-cta { margin-left: -20px; }
       .chip {
         display: inline-flex; align-items: center; gap: 6px;
         background: var(--chip); border-radius: 100px; padding: 4px 10px;
