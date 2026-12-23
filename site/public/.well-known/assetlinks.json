@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "dev.nandish.delta",
+      "sha256_cert_fingerprints": ["PLACEHOLDER_PLAY_APP_SIGNING_SHA256 (Play Console → Test and release → App integrity → App signing key certificate)"]
+    }
+  }
+]

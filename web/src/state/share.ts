@@ -1,5 +1,6 @@
 // Share links and embeds (03-PRODUCTS.md §1, §5): the program lives in the URL hash, compressed,
 // so sharing needs no server. `#code=…` opens it in the Pad; `&embed=1` shows the embeddable Pad.
+import { isNative, PAD_URL } from '../native';
 
 /** Base64url without padding. */
 function toBase64Url(bytes: Uint8Array): string {
@@ -48,9 +49,9 @@ export function parseHash(hash: string): HashOptions {
   };
 }
 
-/** The base URL of the Pad (this page, without its hash). */
+/** The base URL of the Pad (this page, without its hash; the public Pad from the apps). */
 function base(): string {
-  return `${window.location.origin}${window.location.pathname}`;
+  return isNative ? PAD_URL : `${window.location.origin}${window.location.pathname}`;
 }
 
 export async function shareLink(source: string): Promise<string> {

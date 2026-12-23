@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["PLACEHOLDER_TEAM_ID.dev.nandish.delta"],
+        "components": [{ "/": "/pad" }, { "/": "/pad/*" }]
+      }
+    ]
+  }
+}

@@ -2,6 +2,7 @@
 // (print output, shown values, runtime errors and budget outcomes): 03-PRODUCTS.md §3.1.
 import { useState } from 'react';
 import { engine } from '../engine/client';
+import { isNative, saveFile } from '../native';
 import { useEngineStore } from '../state/engine';
 import { useUiStore } from '../state/ui';
 import { lineRange, showString, useCurrentObject } from './current';
@@ -183,12 +184,7 @@ function SaveButton({ output }: { output: { [key: string]: unknown } }) {
       const blob = new Blob([typeof data === 'string' ? data : new Uint8Array(data)], {
         type: MIME[format] ?? 'application/octet-stream',
       });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = name;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      await saveFile(name, blob);
       setState('idle');
     } catch {
       setState('error');
@@ -202,7 +198,7 @@ function SaveButton({ output }: { output: { [key: string]: unknown } }) {
       disabled={state === 'busy'}
       className="rounded border border-border px-2 py-0.5 text-text hover:bg-surface-3 disabled:opacity-60"
     >
-      {state === 'busy' ? `Preparing ${name}…` : state === 'error' ? `Couldn't make ${name}, try again` : `Download ${name}`}
+      {state === 'busy' ? `Preparing ${name}…` : state === 'error' ? `Couldn't make ${name}, try again` : `${isNative ? 'Save' : 'Download'} ${name}`}
     </button>
   );
 }

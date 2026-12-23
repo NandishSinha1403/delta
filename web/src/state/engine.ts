@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { StoppedError, type Document, type ObjectView, type RunView } from '../engine/api';
 import { engine } from '../engine/client';
+import { haptic } from '../native';
+import { lastStep } from '../panels/run-steps';
 import { programOf } from './program';
 
 export type EngineStatus = 'loading' | 'ready' | 'error';
@@ -101,7 +103,12 @@ export const useEngineStore = create<EngineStore>()((set, get) => ({
   runPos: 0,
   runPending: false,
   setRunInput: (runInput) => set({ runInput }),
-  setRunPos: (runPos) => set({ runPos }),
+  setRunPos: (runPos) => {
+    const { run, runPos: was } = get();
+    // Reaching the end of a run (by stepping or playing) taps accept or reject.
+    if (run && runPos !== was && runPos === lastStep(run)) haptic(run.accepted ? 'accept' : 'reject');
+    set({ runPos });
+  },
   startRun: async (source, object, input) => {
     const ticket = ++latestRun;
     set({ runObject: object, runInput: input, runPending: true });
@@ -110,6 +117,7 @@ export const useEngineStore = create<EngineStore>()((set, get) => ({
       const result = await engine.run(program.src, object, input, program.files);
       if (ticket !== latestRun) return;
       set({ run: result.run, runError: result.error, runPos: 0, runPending: false });
+      if (result.run) haptic('run');
     } catch (err) {
       if (ticket !== latestRun) return;
       set({ run: null, runError: message(err), runPos: 0, runPending: false });

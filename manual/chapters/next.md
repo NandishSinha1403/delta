@@ -28,7 +28,9 @@ Readers: **owner**, **visitor**.
   owner's tokens and the tap repo).
 - **Performance, later:** a rolling-hash tape so a TM step doesn't copy the tape (branch
   `perf-tape-wip`).
-- **Phase 8, mobile:** Capacitor apps for Android and iOS.
+- **Phase 8, mobile (built, not yet submitted):** Capacitor apps for Android and iOS: open
+  `.delta` and JFLAP `.jff` files, share sheet for links and exports, haptics, Pad links open the app, CI builds.
+  Waiting on the store accounts, signing secrets and review.
 
 ## Later
 

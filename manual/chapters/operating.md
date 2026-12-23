@@ -58,6 +58,8 @@ missing. Never add a custom domain.
 | `HOMEBREW_TAP_TOKEN` | GitHub secret (not set yet) | cargo-dist's Homebrew publish job |
 | `BEACON_TOKEN` | `site/src/lib/analytics.mjs` | Cloudflare Web Analytics site token (public by design, empty for now) |
 | `DELTAC_IMAGES` | user's shell | Forces the terminal image protocol |
+| `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `PLAY_SERVICE_ACCOUNT_JSON` | GitHub secrets (not set yet) | `mobile.yml`: signed AAB and Play internal upload |
+| `APPLE_TEAM_ID`, `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY` | GitHub secrets (not set yet) | `mobile.yml`: signed iOS archive and TestFlight upload |
 
 ## Releases of `deltac`
 
@@ -65,6 +67,18 @@ missing. Never add a custom domain.
 Homebrew (`NandishSinha1403/homebrew-tap`), MSI. Locally:
 `dist build --artifacts=local --target aarch64-apple-darwin` → `target/distrib/`. The generated
 `.github/workflows/release.yml` builds and publishes on a `v*` tag once GitHub Actions is on.
+
+## The mobile apps
+
+Capacitor 9 projects in `web/android` and `web/ios` wrap `web/dist` (03-PRODUCTS.md §6). All
+native code is in `web/src/native.ts` behind `isNative`; on the web it does nothing and its plugins
+are never loaded. Locally (needs Node 24 for the Capacitor CLI, JDK 21 + Android SDK, Xcode):
+`cd web && pnpm build && fnm use 24 && pnpm exec cap sync`, then `pnpm exec cap open android` or
+`cap open ios`. Icons and splash screens come from `web/public/favicon.svg` via
+`mobile/make-icons.sh`. `.github/workflows/mobile.yml` builds a debug APK and an unsigned iOS
+build on every push to `main`/`v2` that touches the app; signing and store uploads run only once
+the secrets above exist. App links need `site/public/.well-known/` filled in (fingerprint, Team ID).
+Store texts: `mobile/store/`.
 
 ## Monitoring
 

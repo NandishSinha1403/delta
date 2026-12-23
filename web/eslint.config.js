@@ -13,6 +13,9 @@ export default tseslint.config(
       'src/engine/generated',
       'playwright-report',
       'test-results',
+      // The Capacitor projects hold a copy of dist.
+      'android',
+      'ios',
     ],
   },
   {

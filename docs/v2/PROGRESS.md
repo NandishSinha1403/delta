@@ -1,6 +1,6 @@
 # Delta 2 — Progress
 
-_Last updated: 2026-11-30 (TM tuples per notation profile; site and manual deployed). Before: 2026-11-11 (main = v2 via PR #6; IBM Plex Mono code font; the five Phase 6 leftovers and the pumping-lemma tool)_
+_Last updated: 2026-12-24 (Phase 8: mobile apps built; store steps wait on the owner). Before: 2026-11-30 (TM tuples per notation profile; site and manual deployed)_
 
 ## Current state
 
@@ -8,10 +8,10 @@ _Last updated: 2026-11-30 (TM tuples per notation profile; site and manual deplo
 |---|---|
 | Branch | `v2`; **merged into `main` on 2026-11-11** (PR #6, owner's call), `main` = `v2` = `ed1fb45` then. Work continues on `v2`; nothing goes to `main` without the owner |
 | v1 | Tag `v1.0-final` = `50bf153`. GitHub Pages (v1) has no workflow any more; the domain points at Cloudflare |
-| Phase | **1–6 done**. **7** (polish) in progress: themes, renderer switch and STIX state names done |
+| Phase | **1–7 done** (Phase 7 exit check 2026-11-12). **8** (mobile) built; store accounts, secrets and submission wait on the owner (§ Phase 8 below) |
 | Hosting | Cloudflare Pages: `delta` (`delta.nandish.dev`) and `delta-manual`. `deploy.yml` deploys both on push to `main` with wrangler-action, but **skips (grey) until `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set**; until then deploy from the Mac (runbook at the end) |
-| Conformance | 71 cases, `xfail.txt` empty: all pass |
-| Tests | 166 Rust (incl. conformance); 23 Vitest; 99 Playwright (phone, tablet, desktop; incl. the glyph test) + 10 site |
+| Conformance | 78 cases, `xfail.txt` empty |
+| Tests | 166 Rust (incl. conformance; not recounted since Phase 6); 35 Vitest; 163 Playwright at 6 viewports (incl. 48 axe audits and the glyph test) + 10 site |
 
 ## What Phase 0 produced
 
@@ -204,6 +204,71 @@ cargo clippy --workspace --all-targets -- -D warnings
 ```
 
 The full check list (wasm build, size check, web lint/typecheck/test/build/e2e) is in `CLAUDE.md`.
+
+## Phase 8: mobile apps (2026-12-24)
+
+**Built:** Capacitor 9.1 projects `web/android` (app id `dev.nandish.delta`, minSdk 26, JDK 21)
+and `web/ios` (iOS 16+, Swift Package Manager, no CocoaPods) wrapping `web/dist`. Plugins, pinned:
+`@capacitor/app` 9.0.2, `filesystem` 9.0.0, `haptics` 9.0.0, `share` 9.0.2 (+ `core`, `android`,
+`ios`, `cli` 9.1.1). All native code is `web/src/native.ts`, behind `isNative`
+(`window.Capacitor.isNativePlatform()`); plugins load by dynamic `import()` only in the app, so the
+web bundle and behaviour are unchanged (the main chunk is still ~316 KB gzipped). Engine calls
+still go through the worker.
+
+- **Files:** tapping a `.delta` or JFLAP `.jff` file opens it in a tab, as the Pad's "Open file…"
+  does (`openLocal`; the same file twice reuses its tab). Android: VIEW intents for `text/plain`,
+  `text/xml`, `application/xml` and `application/octet-stream`; iOS: exported UTI
+  `dev.nandish.delta.program` and imported `org.jflap.jff`, copied to the Inbox. Content is
+  checked: ≤ 1 MB, no NUL bytes. A nameless Android file is `.jff` if it starts with `<`.
+- **Save/export:** `save … to "file"` buttons read "Save" in the app and open the share sheet with
+  the file (written to the app cache under a sanitised name), so Save to Files / Drive works where
+  `<a download>` doesn't. Web: unchanged download.
+- **Share:** in the app the Share menu's link items open the share sheet; "Share .delta file"
+  shares the open tab; embeds are still copied. Links point at `https://delta.nandish.dev/pad/`.
+- **Haptics:** light tap when a run starts; success/warning when a run reaches its end
+  (accept/reject). None with reduced motion.
+- **Deep links:** `https://delta.nandish.dev/pad…` opens the app (Android App Links with
+  `autoVerify`, iOS associated domain `applinks:delta.nandish.dev`); the link's `#code=…` becomes
+  the page hash, which App.tsx already opens. `?present=` in the link is ignored in the app.
+  `site/public/.well-known/assetlinks.json` and `apple-app-site-association` (+ `_headers` for its
+  JSON type) have **placeholders**: `PLACEHOLDER_PLAY_APP_SIGNING_SHA256`, `PLACEHOLDER_TEAM_ID`.
+- **Icons and splash:** `mobile/make-icons.sh` (favicon → `web/assets/` → @capacitor/assets 4.0.0
+  via npx, not a dependency); outputs committed.
+- **CI:** `.github/workflows/mobile.yml` on pushes to `main`/`v2` touching the app, or by hand:
+  debug APK artifact and unsigned iOS build always; signed AAB → Play internal (draft) and signed
+  archive → TestFlight only when the secrets exist (skipped, grey, like `deploy.yml`).
+- **Store texts:** `mobile/store/listing.md`, `privacy.md` (checked against
+  `site/src/lib/analytics.mjs` and the Pad: no data collected), `screenshots.md`.
+- **Not verified locally:** no Xcode or Android SDK on the Mac (only Command Line Tools and
+  JDK 24), so neither app has been built or run yet; the first `mobile.yml` run is the first build.
+
+**Owner checklist (in order):**
+1. Install to build locally (optional; CI builds without them): Xcode (App Store), Android Studio
+   (gives the SDK; set `ANDROID_HOME=~/Library/Android/sdk`), JDK 21 (`brew install --cask
+   temurin@21`). The Capacitor CLI needs Node 24 (`fnm install 24`).
+2. Accounts: Apple Developer Program (~US$99/year) and Google Play Console (~US$25 once).
+3. Android upload key (keep the file and passwords safe; losing it needs a Play reset):
+   `keytool -genkeypair -v -keystore delta-upload.jks -alias delta -keyalg RSA -keysize 4096 -validity 10000`
+   then `base64 -i delta-upload.jks | pbcopy` for the secret.
+4. Play Console: create the app `dev.nandish.delta`, enrol in Play App Signing, upload the first
+   AAB **by hand** (the API can't upload until one exists), create a service account with
+   release rights and download its JSON key.
+5. GitHub secrets (Settings → Secrets → Actions): `ANDROID_KEYSTORE_BASE64`,
+   `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`delta`), `ANDROID_KEY_PASSWORD`,
+   `PLAY_SERVICE_ACCOUNT_JSON` (the whole JSON).
+6. Apple: register the bundle id `dev.nandish.delta` with the Associated Domains capability,
+   create the app in App Store Connect, and an App Store Connect API key with the **Admin** role
+   (needed for cloud signing). Secrets: `APPLE_TEAM_ID` (10 characters, Membership page),
+   `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY` (the `.p8`
+   file's text).
+7. App links: replace `PLACEHOLDER_TEAM_ID` in `site/public/.well-known/apple-app-site-association`
+   with the Team ID, and `PLACEHOLDER_PLAY_APP_SIGNING_SHA256 (…)` in `assetlinks.json` with the
+   **App signing key** SHA-256 (Play Console → Test and release → App integrity; colon-separated
+   hex). Add the upload key's SHA-256 too (`keytool -list -v -keystore delta-upload.jks`) so
+   sideloaded release builds verify. Deploy the site.
+8. Publish a privacy page from `mobile/store/privacy.md` at `/privacy`, fill the support email
+   in `mobile/store/listing.md`, take the screenshots, then submit (TestFlight → App Review; Play
+   internal → production).
 
 ## Next session: start here
 

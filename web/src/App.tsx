@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { EmbedShell } from './shell/Embed';
+import { listenForOpens } from './native';
 import { decodeSource, parseHash } from './state/share';
 import { CommandPalette } from './shell/CommandPalette';
 import { isApple, isPresentShortcut, parseWhat, usePresentStore } from './state/present';
@@ -32,6 +33,10 @@ export function App() {
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, [hash.code]);
+  // The apps: share links and .delta or .jff files the OS opens (no-op on the web).
+  useEffect(() => {
+    void listenForOpens((name, source) => useUiStore.getState().openLocal(name, source));
+  }, []);
   const source = useUiStore((s) => s.source);
   const activeId = useUiStore((s) => s.activeId);
   const auto = useUiStore((s) => s.auto);

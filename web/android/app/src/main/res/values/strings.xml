@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Delta</string>
+    <string name="title_activity_main">Delta</string>
+    <string name="package_name">dev.nandish.delta</string>
+    <string name="custom_url_scheme">dev.nandish.delta</string>
+</resources>
